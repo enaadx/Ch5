@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>اختبار تفاعلي - 30 سؤال</title>
+  <style>
+    body{font-family: "Tahoma", Arial; direction: rtl; padding:20px; background:#f7f9fc; color:#111}
+    .container{max-width:900px;margin:0 auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    h1{margin:0 0 12px;font-size:22px;text-align:center}
+    .progress{height:12px;background:#eee;border-radius:8px;overflow:hidden;margin-bottom:14px}
+    .bar{height:100%;width:0%;background:#2b6cb0}
+    .question-number{font-weight:700;margin-bottom:8px}
+    .question-text{font-size:18px;margin-bottom:12px}
+    .choices label{display:block;padding:8px;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:8px;cursor:pointer}
+    .choices input{margin-left:8px}
+    .buttons{margin-top:12px;display:flex;gap:8px;justify-content:flex-start;align-items:center}
+    button{padding:10px 16px;border:0;border-radius:8px;cursor:pointer}
+    .primary{background:#2b6cb0;color:#fff}
+    .primary:disabled{opacity:.6;cursor:not-allowed}
+    .secondary{background:#edf2f7}
+    .msg{margin-top:10px;padding:10px;border-radius:6px;display:none}
+    .msg.success{background:#e6fffa;border:1px solid #b2f5ea;color:#0b6b5a}
+    .msg.error{background:#fff5f5;border:1px solid #fed7d7;color:#9b2c2c}
+    .stats{margin-top:16px;font-size:14px}
+    .summary{margin-top:18px;padding:12px;background:#f1f5f9;border-radius:6px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:8px;border:1px solid #e2e8f0;text-align:center}
+    .center{text-align:center}
+    .small{font-size:13px;color:#475569}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>اختبار تفاعلي — الفوكابلري وفهم الجمل (30 سؤال)</h1>
+
+    <div class="progress"><div class="bar" id="progressBar"></div></div>
+
+    <div id="quizArea">
+      <div class="question-number" id="qNumber">السؤال 1 من 30</div>
+      <div class="question-text" id="qText"></div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="buttons">
+        <button class="primary" id="submitBtn">إرسال</button>
+        <button class="secondary" id="nextBtn" disabled>التالي</button>
+        <button class="secondary" id="restartBtn" style="margin-left:auto">إعادة الاختبار</button>
+      </div>
+
+      <div class="msg success" id="successMsg">إجابة صحيحة!</div>
+      <div class="msg error" id="errorMsg">إجابة خاطئة — حاول مرة أخرى.</div>
+
+      <div class="stats small">
+        <div>محاولات هذا السؤال: <span id="attemptsThis">0</span></div>
+        <div>إجمالي محاولات الحل: <span id="totalAttempts">0</span></div>
+      </div>
+    </div>
+
+    <div id="resultArea" style="display:none">
+      <div class="summary">
+        <h2 class="center" id="finalScore">النتيجة النهائية</h2>
+        <p class="center" id="finalPercent"></p>
+        <p class="center small">إجمالي محاولات الحل: <span id="finalAttempts"></span></p>
+        <div id="breakdown"></div>
+        <div class="center" style="margin-top:12px">
+          <button class="primary" id="restartBtn2">أعد الاختبار</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ----- مصفوفة الأسئلة (30 سؤال) ----- */
+/* كل عنصر: q: نص السؤال, choices: مصفوفة خيارات، answer: مؤشر الخيار الصحيح (0-based)، explanation: (اختياري) */
+const questions = [
+  { q: "How long did they sit?", choices:["A minute","Hours and hours","One hour","A day"], answer:1 },
+  { q: "After sleeping a little, what did they do next?", choices:["They woke up then slept again","They ran away","They ate","They sang"], answer:0 },
+  { q: "Which two days are mentioned in the text?", choices:["Friday or Saturday","Sunday or Monday","Wednesday or Thursday","Monday or Tuesday"], answer:1 },
+  { q: "Suddenly Tom did what?", choices:["He stood up","He sat up","He ran","He shouted"], answer:1 },
+  { q: "What did they hear that made them listen?", choices:["A bell","Somebody calling","Thunder","Music"], answer:1 },
+  { q: "When they heard the sound again it was...", choices:["Farther away","A little nearer","Louder than before","Fainter"], answer:1 },
+  { q: "After hearing someone, what did they do?", choices:["Called back","Started to sleep","Jumped in the river","Left the place"], answer:0 },
+  { q: "How did they walk down the tunnel?", choices:["With a torch","With their hands on the wall","With the string tied","Blindfolded"], answer:1 },
+  { q: "When they stopped and listened again, could they hear anything?", choices:["Yes","No","Only music","Only water"], answer:1 },
+  { q: "Where did they slowly go back to?", choices:["Their house","Their village","Their river","The cave"], answer:2 },
+  { q: "When they woke up they were very...", choices:["Thirsty","Happy","Hungry","Tired"], answer:2 },
+  { q: "Tom thought perhaps it was which day now?", choices:["Monday","Wednesday","Saturday","Tuesday"], answer:3 },
+  { q: "What did Tom say he must do?", choices:["Do nothing","Do something","Go home","Call for help"], answer:1 },
+  { q: "What did Tom have in his pocket?", choices:["A key","A long string","A map","A candle"], answer:1 },
+  { q: "Tom planned to use the string to:", choices:["Build a bridge","Get back to Becky","Light the way","Tie a door"], answer:1 },
+  { q: "How did Tom go down the first tunnel?", choices:["Standing","On his hands and knees","Running","Crawling on his back"], answer:1 },
+  { q: "What happened to the tunnel wall on his right?", choices:["It continued","It finished (ended)","It had a door","It was moving"], answer:1 },
+  { q: "What did Tom put out to feel the floor?", choices:["His hand","His foot","His face","His knee"], answer:0 },
+  { q: "Away to his right Tom saw what?", choices:["A door","A hand","A window","A light"], answer:1 },
+  { q: "What did Tom call out?", choices:["Stop!","Help!","Hello!","Wait!"], answer:1 },
+  { q: "Which thing moved?", choices:["The wall","The hand","The string","The light"], answer:1 },
+  { q: "When Tom saw an arm and a face, who was it?", choices:["Becky","Injun Joe","Another child","A villager"], answer:1 },
+  { q: "How did Tom feel after seeing Injun Joe?", choices:["Very happy","Very afraid","Curious","Angry"], answer:1 },
+  { q: "How did Injun Joe feel when Tom saw him?", choices:["Brave","Afraid too","Excited","Angry"], answer:1 },
+  { q: "What did Injun Joe do then?", choices:["Stayed there","Ran away down the tunnel","Gave Tom something","Talked to Tom"], answer:1 },
+  { q: "Did Tom tell Becky about Injun Joe after returning?", choices:["Yes","No","He tried to tell her but couldn't","Not mentioned"], answer:1 },
+  { q: "How long did Tom wait before trying a different tunnel?", choices:["One minute","An hour","A day","Ten minutes"], answer:1 },
+  { q: "After the different tunnel, what did he try next?", choices:["A second tunnel","A third tunnel","He stopped","He called for help"], answer:1 },
+  { q: "It was Tuesday evening, and which place waited?", choices:["St Petersburg","London","New York","Rome"], answer:0 },
+  { q: "Many of the villagers were in the...", choices:["River","Cave","House","Forest"], answer:1 }
+];
+
+// تتبع حالة الاختبار
+let current = 0;
+let score = 0;
+let attemptsPerQuestion = Array(questions.length).fill(0);
+let totalAttempts = 0;
+let solved = Array(questions.length).fill(false);
+
+// عناصر DOM
+const qNumber = document.getElementById('qNumber');
+const qText = document.getElementById('qText');
+const choicesDiv = document.getElementById('choices');
+const submitBtn = document.getElementById('submitBtn');
+const nextBtn = document.getElementById('nextBtn');
+const restartBtn = document.getElementById('restartBtn');
+const restartBtn2 = document.getElementById('restartBtn2');
+const successMsg = document.getElementById('successMsg');
+const errorMsg = document.getElementById('errorMsg');
+const attemptsThis = document.getElementById('attemptsThis');
+const totalAttemptsSpan = document.getElementById('totalAttempts');
+const progressBar = document.getElementById('progressBar');
+const quizArea = document.getElementById('quizArea');
+const resultArea = document.getElementById('resultArea');
+const finalScore = document.getElementById('finalScore');
+const finalPercent = document.getElementById('finalPercent');
+const finalAttempts = document.getElementById('finalAttempts');
+const breakdown = document.getElementById('breakdown');
+
+// عرض سؤال حسب الفهرس
+function renderQuestion() {
+  const item = questions[current];
+  qNumber.textContent = `السؤال ${current+1} من ${questions.length}`;
+  qText.textContent = item.q;
+  choicesDiv.innerHTML = '';
+  item.choices.forEach((ch, idx) => {
+    const id = `choice_${idx}`;
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="radio" name="choice" value="${idx}" id="${id}"> ${ch}`;
+    choicesDiv.appendChild(label);
+  });
+
+  // تحديث التقدم والمحاولات
+  attemptsThis.textContent = attemptsPerQuestion[current];
+  totalAttemptsSpan.textContent = totalAttempts;
+  successMsg.style.display = 'none';
+  errorMsg.style.display = 'none';
+  nextBtn.disabled = !solved[current]; // ممكن الانتقال فقط إن تم حل السؤال
+  // لو السؤال مسبقًا حل، نعطل الاختيارات
+  if (solved[current]) {
+    Array.from(document.getElementsByName('choice')).forEach(r=>r.disabled = true);
+  } else {
+    Array.from(document.getElementsByName('choice')).forEach(r=>r.disabled = false);
+  }
+  // تحديث شريط التقدم
+  const pct = Math.round((current / questions.length) * 100);
+  progressBar.style.width = pct + '%';
+}
+
+// عند الضغط إرسال
+submitBtn.addEventListener('click', () => {
+  const selected = document.querySelector('input[name="choice"]:checked');
+  if (!selected) {
+    // رسالة خفيفة داخل الصفحة
+    errorMsg.textContent = 'اختر إجابة أولًا ثم اضغط إرسال.';
+    errorMsg.style.display = 'block';
+    successMsg.style.display = 'none';
+    return;
+  }
+
+  const chosenIndex = parseInt(selected.value, 10);
+  // زيادة العدادات
+  attemptsPerQuestion[current] += 1;
+  totalAttempts += 1;
+  attemptsThis.textContent = attemptsPerQuestion[current];
+  totalAttemptsSpan.textContent = totalAttempts;
+
+  // تحقق من الإجابة
+  if (chosenIndex === questions[current].answer) {
+    // إن لم تُحل سابقًا زد النقاط
+    if (!solved[current]) {
+      score += 1;
+      solved[current] = true;
+    }
+    successMsg.textContent = 'إجابة صحيحة!';
+    successMsg.style.display = 'block';
+    errorMsg.style.display = 'none';
+    // تعطيل الخيارات بعد الحل
+    Array.from(document.getElementsByName('choice')).forEach(r=>r.disabled = true);
+    nextBtn.disabled = false;
+    // لو هذا هو آخر سؤال، غيّر نص التالي إلى عرض النتيجة
+    if (current === questions.length - 1) {
+      nextBtn.textContent = 'عرض النتيجة';
+    } else {
+      nextBtn.textContent = 'التالي';
+    }
+  } else {
+    errorMsg.textContent = 'إجابة خاطئة — حاول مرة أخرى.';
+    errorMsg.style.display = 'block';
+    successMsg.style.display = 'none';
+    // لا نمنع المتابع من المحاولة مجددًا
+  }
+});
+
+// عند الضغط التالي
+nextBtn.addEventListener('click', () => {
+  // لو آخر سؤال -> أنهِ الاختبار
+  if (current === questions.length - 1) {
+    showResult();
+    return;
+  }
+  // انتقل للسؤال التالي
+  current += 1;
+  renderQuestion();
+});
+
+// إعادة الاختبار (زر أعلى)
+restartBtn.addEventListener('click', resetQuiz);
+restartBtn2.addEventListener('click', resetQuiz);
+
+function resetQuiz() {
+  current = 0;
+  score = 0;
+  totalAttempts = 0;
+  attemptsPerQuestion = Array(questions.length).fill(0);
+  solved = Array(questions.length).fill(false);
+  quizArea.style.display = '';
+  resultArea.style.display = 'none';
+  renderQuestion();
+  updateProgressImmediately();
+}
+
+// عرض النتيجة النهائية
+function showResult() {
+  quizArea.style.display = 'none';
+  resultArea.style.display = '';
+  finalScore.textContent = `النتيجة: ${score} / ${questions.length}`;
+  const percent = Math.round((score / questions.length) * 100);
+  finalPercent.textContent = `النسبة المئوية: ${percent}%`;
+  finalAttempts.textContent = totalAttempts;
+
+  // جدول تفصيلي للمحاولات لكل سؤال والحالة
+  let html = `<table>
+    <thead><tr><th>السؤال</th><th>محاولات</th><th>الحالة</th></tr></thead><tbody>`;
+  for (let i=0;i<questions.length;i++){
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${attemptsPerQuestion[i]}</td>
+      <td>${solved[i] ? 'محلول' : 'غير محلول'}</td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  breakdown.innerHTML = html;
+}
+
+// تحديث شريط التقدم فورياً
+function updateProgressImmediately(){
+  const pct = Math.round((current / questions.length) * 100);
+  progressBar.style.width = pct + '%';
+}
+
+// بدء الاختبار أول مرة
+renderQuestion();
+</script>
+</body>
+</html>
